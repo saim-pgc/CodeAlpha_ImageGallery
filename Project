@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PixelFrame Gallery | CodeAlpha Task 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#04040c;--s1:#0b0b18;--s2:#111125;--bdr:#1e1e3c;
+  --p:#7c3aed;--p2:#a855f7;--acc:#f472b6;
+  --txt:#f1f0ff;--dim:#7070a0;--r:14px;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;min-height:100vh}
+
+/* HERO */
+.hero{
+  position:relative;text-align:center;
+  padding:5rem 1rem 3rem;overflow:hidden;
+  background:var(--s1);border-bottom:1px solid var(--bdr);
+}
+.hero::before,.hero::after{
+  content:'';position:absolute;border-radius:50%;
+  pointer-events:none;
+}
+.hero::before{
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(124,58,237,.15),transparent 65%);
+  top:-250px;left:-100px;
+}
+.hero::after{
+  width:450px;height:450px;
+  background:radial-gradient(circle,rgba(244,114,182,.12),transparent 65%);
+  top:-150px;right:-80px;
+}
+.hero-chip{
+  display:inline-block;
+  background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.4);
+  color:#c4b5fd;font-size:.7rem;font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;
+  padding:.35rem 1.1rem;border-radius:50px;margin-bottom:1.4rem;
+}
+.hero h1{
+  font-size:clamp(3rem,7vw,5.5rem);font-weight:900;
+  letter-spacing:-3px;line-height:1;margin-bottom:.8rem;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(135deg,#a78bfa 0%,#f472b6 60%,#fb923c 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{color:var(--dim);font-size:1rem;max-width:460px;margin:0 auto;line-height:1.6}
+
+/* STATS */
+.stats{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  background:var(--s1);border-bottom:1px solid var(--bdr);
+}
+.stat{
+  flex:1;min-width:90px;max-width:160px;
+  padding:1.2rem .8rem;text-align:center;
+  border-right:1px solid var(--bdr);
+}
+.stat:last-child{border-right:none}
+.stat .n{
+  font-size:1.8rem;font-weight:900;
+  background:linear-gradient(135deg,var(--p2),var(--acc));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat .l{font-size:.66rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-top:.2rem}
+
+/* CAT PILLS */
+.cat-strip{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;
+  padding:1.8rem 1.5rem 1.2rem;
+  background:var(--s2);border-bottom:1px solid var(--bdr);
+}
+.cat-pill{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.4rem 1.1rem;border-radius:50px;
+  font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  border:1px solid;cursor:default;
+  transition:transform .2s,box-shadow .2s;
+}
+.cat-pill:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.p-all {background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.4);color:#c4b5fd}
+.p-nat {background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#6ee7b7}
+.p-cit {background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.35);color:#c7d2fe}
+.p-ani {background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#fcd34d}
+.p-oce {background:rgba(6,182,212,.12); border-color:rgba(6,182,212,.35); color:#67e8f9}
+.p-abs {background:rgba(244,114,182,.12);border-color:rgba(244,114,182,.35);color:#fbcfe8}
+.p-spc {background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.35);color:#ddd6fe}
+
+/* GRID */
+.wrap{padding:2rem 1.5rem 5rem;max-width:1440px;margin:auto}
+.masonry{columns:4;column-gap:1.1rem}
+@media(max-width:1150px){.masonry{columns:3}}
+@media(max-width:750px) {.masonry{columns:2;column-gap:.7rem}}
+@media(max-width:420px) {.masonry{columns:1}}
+
+/* CARD */
+.card{
+  break-inside:avoid;margin-bottom:1.1rem;
+  border-radius:var(--r);overflow:hidden;position:relative;
+  border:1px solid var(--bdr);background:var(--s2);cursor:pointer;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s,border-color .3s;
+}
+.card:hover{
+  transform:translateY(-10px) scale(1.02);
+  border-color:rgba(168,85,247,.55);
+  box-shadow:0 28px 60px rgba(0,0,0,.65),0 0 0 1px rgba(168,85,247,.12);
+}
+
+/* IMAGE BLOCK (CSS gradient instead of <img>) */
+.img-block{
+  width:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.5rem;
+  position:relative;overflow:hidden;
+  transition:transform .5s ease;
+}
+.card:hover .img-block{transform:scale(1.06)}
+.img-emoji{font-size:3rem;line-height:1;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5))}
+.img-label{
+  font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);
+}
+
+/* CSS filters on hover */
+.card.fw:hover .img-block{filter:brightness(1.1)saturate(1.3)sepia(.12)}
+.card.fc:hover .img-block{filter:brightness(1.08)saturate(1.2)hue-rotate(15deg)}
+.card.fv:hover .img-block{filter:brightness(1.12)contrast(1.08)saturate(1.4)}
+.card.fm:hover .img-block{filter:grayscale(.3)contrast(1.1)brightness(1.08)}
+.card.fd:hover .img-block{filter:brightness(1.15)saturate(.7)}
+
+/* OVERLAY */
+.ov{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(2,2,14,.95) 0%,rgba(2,2,14,.4) 42%,transparent 68%);
+  opacity:0;transition:opacity .35s;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1rem 1rem 1.1rem;gap:.3rem;
+}
+.card:hover .ov{opacity:1}
+.num{
+  position:absolute;top:.75rem;left:.75rem;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(6px);
+  color:rgba(255,255,255,.5);font-size:.6rem;font-weight:700;
+  padding:3px 9px;border-radius:30px;letter-spacing:.5px;
+}
+.zi{
+  position:absolute;top:.75rem;right:.75rem;
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.1);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:#fff;
+  opacity:0;transition:opacity .25s,background .2s;
+}
+.card:hover .zi{opacity:1}
+.badge{
+  display:inline-block;width:fit-content;
+  font-size:.6rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  padding:3px 10px;border-radius:30px;border:1px solid;
+}
+.ct{font-size:.88rem;font-weight:700;color:#fff;line-height:1.2}
+
+/* FOOTER */
+footer{
+  text-align:center;padding:2rem 1rem;
+  background:var(--s1);border-top:1px solid var(--bdr);
+  color:var(--dim);font-size:.78rem;line-height:2;
+}
+footer strong{color:var(--p2)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-chip">CodeAlpha &bull; Frontend Task 1</div>
+  <h1>Pixel<em>Frame</em></h1>
+  <p>A curated visual gallery — pure HTML &amp; CSS, zero JavaScript</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="n">24</div><div class="l">Photos</div></div>
+  <div class="stat"><div class="n">6</div><div class="l">Categories</div></div>
+  <div class="stat"><div class="n">5</div><div class="l">CSS Filters</div></div>
+  <div class="stat"><div class="n">0</div><div class="l">JavaScript</div></div>
+</div>
+
+<div class="cat-strip">
+  <span class="cat-pill p-all">&#x1F30D; All</span>
+  <span class="cat-pill p-nat">&#x1F333; Nature</span>
+  <span class="cat-pill p-cit">&#x1F3D9; City</span>
+  <span class="cat-pill p-ani">&#x1F43E; Animals</span>
+  <span class="cat-pill p-oce">&#x1F30A; Ocean</span>
+  <span class="cat-pill p-abs">&#x1F3A8; Abstract</span>
+  <span class="cat-pill p-spc">&#x1FA90; Space</span>
+</div>
+
+<div class="wrap">
+<div class="masonry">
+
+  <div class="card p fw">
+    <div class="num">01</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#0d1b2a,#1b4332);height:340px">
+      <div class="img-emoji">🌌</div>
+      <div class="img-label">Aurora Borealis</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#6ee7b7;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4)">Nature</span>
+      <div class="ct">Aurora Borealis</div>
+    </div>
+  </div>
+
+  <div class="card  fc">
+    <div class="num">02</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#1a1a2e,#16213e);height:220px">
+      <div class="img-emoji">🏙️</div>
+      <div class="img-label">Neon Cityscape</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#c7d2fe;background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.4)">City</span>
+      <div class="ct">Neon Cityscape</div>
+    </div>
+  </div>
+
+  <div class="card  fv">
+    <div class="num">03</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#e8e8e8,#b0bec5);height:220px">
+      <div class="img-emoji">🐆</div>
+      <div class="img-label">Snow Leopard</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fcd34d;background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4)">Animals</span>
+      <div class="ct">Snow Leopard</div>
+    </div>
+  </div>
+
+  <div class="card p fm">
+    <div class="num">04</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#0a0a1a,#1a1a3e);height:340px">
+      <div class="img-emoji">🌠</div>
+      <div class="img-label">Milky Way</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#ddd6fe;background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.4)">Space</span>
+      <div class="ct">Milky Way</div>
+    </div>
+  </div>
+
+  <div class="card  fd">
+    <div class="num">05</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#006994,#00b4d8);height:220px">
+      <div class="img-emoji">🏖️</div>
+      <div class="img-label">Tropical Beach</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#67e8f9;background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.4)">Ocean</span>
+      <div class="ct">Tropical Beach</div>
+    </div>
+  </div>
+
+  <div class="card p fw">
+    <div class="num">06</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#1b4332,#2d6a4f);height:340px">
+      <div class="img-emoji">🌲</div>
+      <div class="img-label">Misty Forest</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#6ee7b7;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4)">Nature</span>
+      <div class="ct">Misty Forest</div>
+    </div>
+  </div>
+
+  <div class="card  fc">
+    <div class="num">07</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#2d1b69,#4a0e8f);height:220px">
+      <div class="img-emoji">🗼</div>
+      <div class="img-label">Tokyo Night</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#c7d2fe;background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.4)">City</span>
+      <div class="ct">Tokyo Night</div>
+    </div>
+  </div>
+
+  <div class="card  fv">
+    <div class="num">08</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#7c2d12,#c2410c);height:220px">
+      <div class="img-emoji">🦊</div>
+      <div class="img-label">Red Fox</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fcd34d;background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4)">Animals</span>
+      <div class="ct">Red Fox</div>
+    </div>
+  </div>
+
+  <div class="card p fm">
+    <div class="num">09</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#831843,#be185d);height:340px">
+      <div class="img-emoji">🎨</div>
+      <div class="img-label">Paint Explosion</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fbcfe8;background:rgba(244,114,182,.15);border-color:rgba(244,114,182,.4)">Abstract</span>
+      <div class="ct">Paint Explosion</div>
+    </div>
+  </div>
+
+  <div class="card  fd">
+    <div class="num">10</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#164e63,#0e7490);height:220px">
+      <div class="img-emoji">⛰️</div>
+      <div class="img-label">Mountain Lake</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#6ee7b7;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4)">Nature</span>
+      <div class="ct">Mountain Lake</div>
+    </div>
+  </div>
+
+  <div class="card  fw">
+    <div class="num">11</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#78350f,#92400e);height:220px">
+      <div class="img-emoji">🗺️</div>
+      <div class="img-label">Paris Streets</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#c7d2fe;background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.4)">City</span>
+      <div class="ct">Paris Streets</div>
+    </div>
+  </div>
+
+  <div class="card p fc">
+    <div class="num">12</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#713f12,#a16207);height:340px">
+      <div class="img-emoji">🦅</div>
+      <div class="img-label">Golden Eagle</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fcd34d;background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4)">Animals</span>
+      <div class="ct">Golden Eagle</div>
+    </div>
+  </div>
+
+  <div class="card  fv">
+    <div class="num">13</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#1c1917,#44403c);height:220px">
+      <div class="img-emoji">🪐</div>
+      <div class="img-label">Saturn Rings</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#ddd6fe;background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.4)">Space</span>
+      <div class="ct">Saturn Rings</div>
+    </div>
+  </div>
+
+  <div class="card  fm">
+    <div class="num">14</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#0c4a6e,#0369a1);height:220px">
+      <div class="img-emoji">🌊</div>
+      <div class="img-label">Ocean Waves</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#67e8f9;background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.4)">Ocean</span>
+      <div class="ct">Ocean Waves</div>
+    </div>
+  </div>
+
+  <div class="card p fd">
+    <div class="num">15</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#4c1d95,#6d28d9);height:340px">
+      <div class="img-emoji">🔷</div>
+      <div class="img-label">Geometric Art</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fbcfe8;background:rgba(244,114,182,.15);border-color:rgba(244,114,182,.4)">Abstract</span>
+      <div class="ct">Geometric Art</div>
+    </div>
+  </div>
+
+  <div class="card  fw">
+    <div class="num">16</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#581c87,#7e22ce);height:220px">
+      <div class="img-emoji">💜</div>
+      <div class="img-label">Lavender Fields</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#6ee7b7;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4)">Nature</span>
+      <div class="ct">Lavender Fields</div>
+    </div>
+  </div>
+
+  <div class="card  fc">
+    <div class="num">17</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#1e3a5f,#1d4ed8);height:220px">
+      <div class="img-emoji">🌇</div>
+      <div class="img-label">Dubai Skyline</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#c7d2fe;background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.4)">City</span>
+      <div class="ct">Dubai Skyline</div>
+    </div>
+  </div>
+
+  <div class="card  fv">
+    <div class="num">18</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#78716c,#a8a29e);height:220px">
+      <div class="img-emoji">🐘</div>
+      <div class="img-label">Baby Elephant</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fcd34d;background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4)">Animals</span>
+      <div class="ct">Baby Elephant</div>
+    </div>
+  </div>
+
+  <div class="card p fm">
+    <div class="num">19</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#1c1917,#292524);height:340px">
+      <div class="img-emoji">🌕</div>
+      <div class="img-label">Lunar Surface</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#ddd6fe;background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.4)">Space</span>
+      <div class="ct">Lunar Surface</div>
+    </div>
+  </div>
+
+  <div class="card  fd">
+    <div class="num">20</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#134e4a,#0f766e);height:220px">
+      <div class="img-emoji">🌀</div>
+      <div class="img-label">Liquid Marble</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#fbcfe8;background:rgba(244,114,182,.15);border-color:rgba(244,114,182,.4)">Abstract</span>
+      <div class="ct">Liquid Marble</div>
+    </div>
+  </div>
+
+  <div class="card  fw">
+    <div class="num">21</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#7f1d1d,#991b1b);height:220px">
+      <div class="img-emoji">🐠</div>
+      <div class="img-label">Coral Reef</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#67e8f9;background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.4)">Ocean</span>
+      <div class="ct">Coral Reef</div>
+    </div>
+  </div>
+
+  <div class="card p fc">
+    <div class="num">22</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#1e1b4b,#312e81);height:340px">
+      <div class="img-emoji">🔭</div>
+      <div class="img-label">Eagle Nebula</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#ddd6fe;background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.4)">Space</span>
+      <div class="ct">Eagle Nebula</div>
+    </div>
+  </div>
+
+  <div class="card  fv">
+    <div class="num">23</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#7c2d12,#9a3412);height:220px">
+      <div class="img-emoji">🍂</div>
+      <div class="img-label">Autumn Forest</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#6ee7b7;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4)">Nature</span>
+      <div class="ct">Autumn Forest</div>
+    </div>
+  </div>
+
+  <div class="card  fm">
+    <div class="num">24</div>
+    <div class="zi">&#x26F6;</div>
+    <div class="img-block" style="background:linear-gradient(145deg,#713f12,#854d0e);height:220px">
+      <div class="img-emoji">☀️</div>
+      <div class="img-label">Sunbeam Trees</div>
+    </div>
+    <div class="ov">
+      <span class="badge" style="color:#6ee7b7;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4)">Nature</span>
+      <div class="ct">Sunbeam Trees</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  <strong>PixelFrame Gallery</strong> &bull; CodeAlpha Internship — Task 1 &bull; Pure <strong>HTML &amp; CSS</strong> Only<br/>
+  Hover any card to see CSS filters, scale animation &amp; overlay effect
+</footer>
+
+</body>
+</html>
